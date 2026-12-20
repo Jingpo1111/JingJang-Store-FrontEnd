@@ -12,6 +12,7 @@ import { render } from '../lib/render';
 import { consumeGoogleCallback, isLoggedIn } from '../lib/session';
 import { addItem, cartTotal, getCart, useCart } from '../lib/cart';
 import { useModalTransition, useScrollLock } from '../lib/hooks';
+import { useBackClose } from '../lib/backstack';
 import { categoryOf, useProducts } from '../lib/products';
 import { OrderSummary, PromoBox, ShippingFields, SubmitButton, useCheckout } from '../components/Checkout';
 import Header from '../components/Header';
@@ -51,29 +52,34 @@ function matches(product, filter, query) {
 // Fade between the Store, About and Contact sections.
 function usePageTransition(initial) {
   const [page, setPage] = useState(initial);
+  const [target, setTarget] = useState(initial); // where we are heading, known before the fade ends
+  const targetRef = useRef(initial);
   const [visible, setVisible] = useState(true);
   const timer = useRef(null);
 
-  const go = useCallback((next) => {
+  const go = useCallback((requested) => {
+    const next = requested === 'about' || requested === 'contact' ? requested : 'home';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (next === targetRef.current) return; // already there
+    targetRef.current = next;
+    setTarget(next);
     clearTimeout(timer.current);
     setVisible(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     timer.current = setTimeout(() => {
-      setPage(next === 'about' || next === 'contact' ? next : 'home');
+      setPage(next);
       timer.current = setTimeout(() => setVisible(true), 50);
     }, 300);
   }, []);
 
-  return [page, visible, go];
+  return [page, visible, go, target];
 }
 
 function Store() {
   const products = useProducts();
   const cart = useCart();
   const checkout = useCheckout();
-  const [page, pageVisible, goToPage] = usePageTransition('home');
+  const [page, pageVisible, goToPage, targetPage] = usePageTransition('home');
 
-  const [tab, setTab] = useState('shop');
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutShown, checkoutActive] = useModalTransition(checkoutOpen, 250);
@@ -87,14 +93,8 @@ function Store() {
 
   useScrollLock(cartOpen || checkoutShown || previewOpen);
 
-  const openCart = () => {
-    setCartOpen(true);
-    setTab('cart');
-  };
-  const closeCart = useCallback(() => {
-    setCartOpen(false);
-    setTab((t) => (t === 'cart' ? 'home' : t));
-  }, []);
+  const openCart = () => setCartOpen(true);
+  const closeCart = useCallback(() => setCartOpen(false), []);
   const closeCheckout = useCallback(() => setCheckoutOpen(false), []);
   const closePreview = useCallback(() => setPreviewOpen(false), []);
 
@@ -109,14 +109,12 @@ function Store() {
   const showPage = useCallback((next) => {
     closeCheckout();
     closeCart();
-    setTab('home');
+    setPreviewOpen(false);
+    setProfileOpen(false);
     goToPage(next);
   }, [closeCart, closeCheckout, goToPage]);
 
-  const closeProfile = () => {
-    setProfileOpen(false);
-    setTab((t) => (t === 'profile' ? 'shop' : t));
-  };
+  const closeProfile = () => setProfileOpen(false);
 
   const selectTab = (next) => {
     closeCheckout();
@@ -126,16 +124,19 @@ function Store() {
       return;
     }
     closeCart();
-    if (next === 'profile') {
-      setProfileOpen(true);
-    } else {
-      showPage('home');
-      if (next === 'shop') {
-        document.querySelector('.product-filter-wrapper')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-    setTab(next);
+    if (next === 'profile') setProfileOpen(true);
+    else showPage(next);
   };
+
+  // The Back button closes whatever is on top; from About or Contact it returns Home
+  useBackClose(targetPage !== 'home', () => goToPage('home'));
+  useBackClose(cartOpen, closeCart);
+  useBackClose(checkoutOpen, closeCheckout);
+  useBackClose(previewOpen, closePreview);
+  useBackClose(profileOpen, closeProfile);
+  useBackClose(logoutOpen, () => setLogoutOpen(false));
+
+  const activeTab = (cartOpen && 'cart') || (profileOpen && 'profile') || targetPage;
 
   const pickFilter = (type, button) => {
     setFilter(type);
@@ -180,7 +181,8 @@ function Store() {
 
   return (
     <>
-      <Header search={search} onSearch={setSearch} onLogo={() => showPage('home')} onLogout={() => setLogoutOpen(true)} />
+      <Header search={search} onSearch={setSearch} onLogo={() => showPage('home')} onLogout={() => setLogoutOpen(true)}
+        onProfile={() => selectTab('profile')} />
 
       <main id="main-container" {...sectionProps('home')}>
         <div className="main-content">
@@ -261,7 +263,7 @@ function Store() {
                 <span className="checkout-header-badge">🔒 Secure Checkout</span>
                 <h2>Payment &amp; Order</h2>
               </div>
-              <button type="button" className="checkout-close-btn" onClick={() => { closeCheckout(); setTab('home'); }} title="Close Checkout">✕</button>
+              <button type="button" className="checkout-close-btn" onClick={closeCheckout} title="Close Checkout">✕</button>
             </div>
             <div className="checkout-body">
               <form id="checkout-form" onSubmit={checkout.proceed}>
@@ -283,7 +285,7 @@ function Store() {
         onNavigate={(next) => { closeProfile(); showPage(next); }}
       />
 
-      <BottomNav active={tab} onSelect={selectTab} />
+      <BottomNav active={activeTab} onSelect={selectTab} />
       <LogoutModal open={logoutOpen} onClose={() => setLogoutOpen(false)} />
       <ProductModal preview={preview} open={previewOpen} onClose={closePreview} onAdd={addToCart} />
     </>

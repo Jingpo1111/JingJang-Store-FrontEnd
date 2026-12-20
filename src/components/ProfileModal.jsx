@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { getSession } from '../lib/session';
+import { useBackClose } from '../lib/backstack';
 import { postJson } from '../lib/api';
 import { useOrders } from '../lib/orders';
 import OrderCard from './OrderCard';
@@ -62,12 +64,15 @@ const REFRESH_LABEL = { idle: '📦 My Orders', loading: '🔄 Refreshing...', d
 
 export default function ProfileModal({ open, tab, onTab, onClose, onNavigate }) {
   const { username, userId, avatar, regDate } = useProfile(open);
-  const { orders, failed, reload } = useOrders(open);
+  const session = getSession();
+  const signedIn = session.loggedIn && Boolean(session.userId);
+  const { orders, failed, reload } = useOrders(open && signedIn);
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [timeline, setTimeline] = useState({ order: null, open: false });
   const [refresh, setRefresh] = useState('idle');
   const [formKey, setFormKey] = useState(0);
+  useBackClose(open && timeline.open, () => setTimeline((t) => ({ ...t, open: false })));
 
   // Clear the search box and password form each time the profile is reopened
   useEffect(() => {
@@ -104,6 +109,27 @@ export default function ProfileModal({ open, tab, onTab, onClose, onNavigate }) 
   ];
 
   const message = (text, color = '#999') => <p style={{ textAlign: 'center', color, padding: '30px 0' }}>{text}</p>;
+
+  if (!signedIn) {
+    return (
+      <div id="profile-container">
+        <div id="profile-modal" className={`profile-overlay ${open ? 'open' : ''}`}
+          onClick={(e) => e.target === e.currentTarget && onClose()}>
+          <div className="profile-panel">
+            <button className="profile-close" onClick={onClose}>✖</button>
+            <div className="profile-header">
+              <div className="profile-avatar">👤</div>
+              <h2>Guest</h2>
+            </div>
+            <div className="profile-guest">
+              <p>Please log in to see your orders and account.</p>
+              <a href="/login/login.html" className="profile-login-btn">Login</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div id="profile-container">

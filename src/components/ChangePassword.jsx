@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useBackClose } from '../lib/backstack';
 import { postJson } from '../lib/api';
 import { useCooldown, cooldownStyle, useMessage } from '../lib/hooks';
 
@@ -11,6 +12,7 @@ export default function ChangePassword() {
   const [sending, setSending] = useState(false);
 
   const [pending, setPending] = useState(null); // non-null while the OTP modal is open
+  useBackClose(Boolean(pending), () => setPending(null));
   const [otp, setOtp] = useState('');
   const [otpMessage, showOtpMessage] = useMessage();
   const [verifying, setVerifying] = useState(false);

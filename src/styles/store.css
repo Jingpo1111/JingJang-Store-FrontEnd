@@ -143,3 +143,21 @@
         transform: rotate(360deg);
     }
 }
+
+/* Profile panel for visitors who are not logged in */
+.profile-guest {
+    padding: 36px 24px;
+    text-align: center;
+    color: #64748b;
+}
+
+.profile-login-btn {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 12px 40px;
+    border-radius: 50px;
+    background: #3b665b;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+}

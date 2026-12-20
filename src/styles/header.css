@@ -369,7 +369,7 @@ html, body {
     /* Reserve a fixed slot after the logo for the tabs */
     .site-header .logo {
         width: 150px;
-        margin-right: 424px;
+        margin-right: 504px;
     }
 
     nav.mobile-bottom-navbar {
@@ -377,7 +377,7 @@ html, body {
         bottom: auto;
         right: auto;
         left: calc(max(0px, (100% - 1260px) / 2) + 12px + 150px + 12px);
-        width: 410px;
+        width: 490px;
         height: 58px;
         padding: 0;
         justify-content: flex-start;
@@ -395,7 +395,7 @@ html, body {
         flex-direction: row;
         gap: 7px;
         height: 40px;
-        padding: 0 16px;
+        padding: 0 12px;
         border-radius: 50px;
         font-size: 14px;
         font-weight: 600;

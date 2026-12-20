@@ -5,7 +5,8 @@ import { goBack } from '../lib/navigation';
 
 const HREFS = {
   home: '/index.html',
-  shop: '/index.html?page=shop',
+  about: '/index.html?page=about',
+  contact: '/index.html?page=contact',
   cart: '/cart.html',
   profile: '/index.html?openProfile=true',
 };
@@ -15,6 +16,7 @@ export function PageHeader() {
     <Header
       onLogo={() => goBack('/index.html')}
       onLogout={() => { window.location.href = '/index.html?logout=true'; }}
+      onProfile={() => { window.location.href = HREFS.profile; }}
     />
   );
 }
@@ -23,7 +25,7 @@ export function PageNav({ active }) {
   const select = (tab) => {
     if (tab === active) return;
     if (tab === 'home') goBack('/index.html');
-    else window.location.href = tab === 'shop' ? '/index.html' : HREFS[tab];
+    else window.location.href = HREFS[tab];
   };
   return <BottomNav active={active} hrefs={HREFS} onSelect={select} />;
 }

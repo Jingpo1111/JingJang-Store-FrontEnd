@@ -3,7 +3,7 @@ import { getSession } from '../lib/session';
 import { FALLBACK_IMAGE } from '../config';
 
 // `search`/`onSearch` are only wired up on the store page.
-export default function Header({ search, onSearch, onLogo, onLogout }) {
+export default function Header({ search, onSearch, onLogo, onLogout, onProfile }) {
   const inputRef = useRef(null);
   const { loggedIn, username, userId, avatar } = getSession();
   const signedIn = loggedIn && username && userId;
@@ -57,7 +57,8 @@ export default function Header({ search, onSearch, onLogo, onLogout }) {
                   <span id="header-username" className="header-username">{username}</span>
                   <span id="header-user-id" className="header-user-id" style={{ display: 'none' }}>{userId}</span>
                 </div>
-                <div id="header-profile-btn" style={{ display: 'flex' }}>
+                <div id="header-profile-btn" style={{ display: 'flex', cursor: 'pointer' }} onClick={onProfile}
+                  role="button" tabIndex={0} aria-label="Open profile" onKeyDown={(e) => e.key === 'Enter' && onProfile()}>
                   {avatar ? (
                     <img src={avatar} alt="Avatar" referrerPolicy="no-referrer"
                       style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover', border: '2px solid #3b665b' }} />

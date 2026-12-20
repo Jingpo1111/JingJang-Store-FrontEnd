@@ -25,7 +25,8 @@ function NavAvatar() {
 
 const TABS = [
   { id: 'home', icon: '🏠', label: 'Home' },
-  { id: 'shop', icon: '📦', label: 'Shop' },
+  { id: 'about', icon: 'ℹ️', label: 'About' },
+  { id: 'contact', icon: '📞', label: 'Contact' },
   { id: 'cart', icon: '🛒', label: 'Cart' },
   { id: 'profile', icon: '👤', label: 'Profile' },
 ];
@@ -53,7 +54,7 @@ export default function BottomNav({ active, hrefs = {}, onSelect }) {
             </span>
           )}
           {tab.id === 'profile' && <span className="tab-icon-wrap" id="bottom-nav-avatar"><NavAvatar /></span>}
-          {(tab.id === 'home' || tab.id === 'shop') && <span className="tab-icon">{tab.icon}</span>}
+          {tab.id !== 'cart' && tab.id !== 'profile' && <span className="tab-icon">{tab.icon}</span>}
           <span className="tab-label">{tab.label}</span>
         </a>
       ))}

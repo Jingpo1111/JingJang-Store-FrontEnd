@@ -16,7 +16,7 @@ body {
     flex: 1;
     max-width: 600px;
     width: 90%;
-    margin: 30px auto;
+    margin: calc(74px + env(safe-area-inset-top, 0px)) auto 30px;
     background: #ffffff;
     border-radius: 20px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
@@ -161,7 +161,8 @@ body {
     .cart-page-content {
         width: 100% !important;
         max-width: 100% !important;
-        margin: 0 !important;
+        /* clear the fixed header above and the tab bar below */
+        margin: calc(58px + env(safe-area-inset-top, 0px)) 0 calc(58px + env(safe-area-inset-bottom, 0px)) !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         border: none !important;
