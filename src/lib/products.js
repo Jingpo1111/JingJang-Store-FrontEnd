@@ -13,6 +13,13 @@ function readCache() {
   }
 }
 
+// First photo of a product, from the cache (the cart only stores the product id)
+export function cachedImage(productId) {
+  if (!productId) return null;
+  const product = readCache().find((p) => String(p.id) === String(productId));
+  return product?.images?.[0] || null;
+}
+
 // Show cached products instantly, then refresh from the API.
 export function useProducts() {
   const [products, setProducts] = useState(readCache);

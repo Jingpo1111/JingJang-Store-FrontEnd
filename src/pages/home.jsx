@@ -10,14 +10,14 @@ import '../styles/store.css';
 
 import { render } from '../lib/render';
 import { consumeGoogleCallback, isLoggedIn } from '../lib/session';
-import { addItem, cartTotal, getCart, useCart } from '../lib/cart';
+import { addItem, getCart, useCart } from '../lib/cart';
 import { useModalTransition, useScrollLock } from '../lib/hooks';
 import { useBackClose } from '../lib/backstack';
 import { categoryOf, useProducts } from '../lib/products';
 import { OrderSummary, PromoBox, ShippingFields, SubmitButton, useCheckout } from '../components/Checkout';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
-import CartItems from '../components/CartItems';
+import CartItems, { CartFooter } from '../components/CartItems';
 import ProductCard from '../components/ProductCard';
 import ProductModal from '../components/ProductModal';
 import ProfileModal from '../components/ProfileModal';
@@ -240,17 +240,8 @@ function Store() {
             </div>
             <button type="button" className="close-cart-btn" onClick={closeCart} title="Close Cart">✕</button>
           </div>
-          <CartItems />
-          <div className="cart-footer">
-            <div className="cart-summary-row">
-              <span className="cart-subtotal-label">Subtotal</span>
-              <span className="cart-total-val">$<span id="cart-total">{cartTotal(cart).toFixed(2)}</span></span>
-            </div>
-            <button type="button" className="cart-checkout-btn" onClick={openCheckout}>
-              <span>Proceed to Checkout</span>
-              <span className="checkout-arrow">→</span>
-            </button>
-          </div>
+          <CartItems onContinue={closeCart} products={products} />
+          <CartFooter onCheckout={openCheckout} onContinue={closeCart} />
         </div>
       </div>
 
